@@ -7,14 +7,22 @@ import { ProductCard } from "@/components/product/product-card"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import {
+  getArtisanDisplayName,
+  getPublicArtisanProfile,
   getPublicArtisanStore,
+  type PublicArtisanProfile,
   type ArtisanStorefront,
 } from "@/services/artisanStorefrontService"
 
 type PageState =
   | { status: "loading" }
   | { status: "error" }
-  | { status: "ready"; store: ArtisanStorefront | null }
+  | {
+      status: "ready"
+      store: ArtisanStorefront | null
+      profile: PublicArtisanProfile | null
+      profileError: boolean
+    }
 
 function getStoreLabel(artisanId: string) {
   return `Artesão #${artisanId.slice(0, 8)}`
@@ -27,9 +35,26 @@ export function ArtisanShopDetailPage({ artisanId }: { artisanId: string }) {
   useEffect(() => {
     let active = true
 
-    getPublicArtisanStore(artisanId)
-      .then((store) => {
-        if (active) setPage({ status: "ready", store })
+    Promise.allSettled([
+      getPublicArtisanStore(artisanId),
+      getPublicArtisanProfile(artisanId),
+    ])
+      .then(([storeResult, profileResult]) => {
+        if (storeResult.status === "rejected") throw storeResult.reason
+
+        if (profileResult.status === "rejected") {
+          console.error("Erro ao carregar perfil público do artesão:", profileResult.reason)
+        }
+
+        if (active) {
+          setPage({
+            status: "ready",
+            store: storeResult.value,
+            profile:
+              profileResult.status === "fulfilled" ? profileResult.value : null,
+            profileError: profileResult.status === "rejected",
+          })
+        }
       })
       .catch((error: unknown) => {
         console.error("Erro ao carregar loja do artesão:", error)
@@ -91,7 +116,9 @@ export function ArtisanShopDetailPage({ artisanId }: { artisanId: string }) {
           <header className="space-y-2">
             <p className="text-sm text-muted-foreground">Loja de artesão</p>
             <h1 className="font-heading text-3xl font-bold tracking-tight sm:text-5xl">
-              {getStoreLabel(page.store.artisanId)}
+              {page.profile
+                ? getArtisanDisplayName(page.profile)
+                : getStoreLabel(page.store.artisanId)}
             </h1>
             <p className="text-sm text-muted-foreground sm:text-base">
               {page.store.products.length}{" "}
@@ -101,6 +128,50 @@ export function ArtisanShopDetailPage({ artisanId }: { artisanId: string }) {
               neste ateliê.
             </p>
           </header>
+
+          <section aria-labelledby="artisan-profile-heading">
+            <Card className="gap-3 p-5 sm:p-6">
+              <h2
+                id="artisan-profile-heading"
+                className="font-display text-xl font-semibold"
+              >
+                Sobre o artesão
+              </h2>
+              {page.profileError ? (
+                <p className="text-sm text-muted-foreground">
+                  Não foi possível carregar as informações públicas do artesão.
+                </p>
+              ) : page.profile ? (
+                <>
+                  {page.profile.municipio && (
+                    <p className="text-sm text-muted-foreground">
+                      {page.profile.municipio}
+                    </p>
+                  )}
+                  <p className="text-sm leading-relaxed text-muted-foreground">
+                    {page.profile.bio ||
+                      "Este artesão ainda não cadastrou uma apresentação."}
+                  </p>
+                  {page.profile.tecnica && (
+                    <p className="text-sm text-muted-foreground">
+                      <span className="font-medium text-foreground">Técnica:</span>{" "}
+                      {page.profile.tecnica}
+                    </p>
+                  )}
+                  {page.profile.experiencia && (
+                    <p className="text-sm text-muted-foreground">
+                      <span className="font-medium text-foreground">Experiência:</span>{" "}
+                      {page.profile.experiencia}
+                    </p>
+                  )}
+                </>
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  O perfil público do artesão não está disponível.
+                </p>
+              )}
+            </Card>
+          </section>
 
           <section className="space-y-4">
             <h2 className="font-display text-xl font-semibold tracking-tight">
@@ -115,6 +186,7 @@ export function ArtisanShopDetailPage({ artisanId }: { artisanId: string }) {
                   descricao={product.descricao}
                   preco={product.preco}
                   fotos={product.fotos}
+                  avaliacao={product.avaliacao}
                 />
               ))}
             </div>

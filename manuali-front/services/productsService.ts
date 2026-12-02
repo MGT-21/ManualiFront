@@ -15,6 +15,8 @@ type ProductApiResponse = Partial<ProductApiData> & {
   statusPublicacao?: string;
   historiaPeca?: string;
   identificadorArtesao?: string;
+  mediaAvaliacoes?: number;
+  totalAvaliacoes?: number;
 };
 
 export interface ProductCategoryOption {
@@ -56,6 +58,9 @@ function normalizeProduct(product: ProductApiResponse): ProductApiData {
     throw new Error("A API retornou um produto inválido.");
   }
 
+  const mediaAvaliacoes = product.mediaAvaliacoes ?? product.avaliacao?.media;
+  const totalAvaliacoes = product.totalAvaliacoes ?? product.avaliacao?.total;
+
   return {
     id,
     nome,
@@ -67,6 +72,13 @@ function normalizeProduct(product: ProductApiResponse): ProductApiData {
     descricao: product.descricao ?? product.descricaoCompleta ?? "",
     historia: product.historia ?? product.historiaPeca ?? "",
     artesaoId: product.artesaoId ?? product.identificadorArtesao ?? "",
+    avaliacao:
+      mediaAvaliacoes !== undefined || totalAvaliacoes !== undefined
+        ? {
+            media: Number.isFinite(mediaAvaliacoes) ? mediaAvaliacoes ?? 0 : 0,
+            total: Number.isFinite(totalAvaliacoes) ? totalAvaliacoes ?? 0 : 0,
+          }
+        : undefined,
   };
 }
 

@@ -10,11 +10,30 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet"
+import {
+  Pagination,
+  PaginationContent,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination"
 import { getArtisanProfile } from "@/services/artisanDashboardService"
 import { getProductsByArtisan } from "@/services/productsService"
+import { getPaginationItems } from "@/lib/pagination"
 import type { ProductApiData } from "@/types/product"
 
 type ProductFilter = "todos" | "ativos" | "pausados"
+const PRODUCTS_PER_PAGE = 10
 
 type PageState =
   | { status: "loading" }
@@ -102,14 +121,77 @@ function ProductCard({ product }: { product: ProductApiData }) {
             Estoque
           </Button>
         </div>
-        <Button
-          variant="outline"
-          size="sm"
-          nativeButton={false}
-          render={<Link href={`/product/${encodeURIComponent(product.id)}`} />}
-        >
-          Visualizar
-        </Button>
+        <Sheet>
+          <SheetTrigger
+            render={<Button variant="outline" size="sm" className="w-full" />}
+          >
+            Visualizar
+          </SheetTrigger>
+          <SheetContent
+            side="right"
+            className="w-full overflow-y-auto sm:max-w-xl"
+          >
+            <SheetHeader>
+              <SheetTitle>Prévia do produto</SheetTitle>
+              <SheetDescription>
+                Confira como as informações do produto estão organizadas.
+              </SheetDescription>
+            </SheetHeader>
+            <div className="grid gap-5 px-4 pb-6">
+              <ProductImage
+                src={product.fotos[0]}
+                alt={product.nome}
+                className="aspect-[4/3] w-full rounded-lg"
+              />
+              <div className="grid gap-2">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="grid min-w-0 gap-1">
+                    <h3 className="font-display text-xl font-semibold">
+                      {product.nome}
+                    </h3>
+                    <p className="text-sm text-muted-foreground">
+                      {product.categoria || "Sem categoria"}
+                    </p>
+                  </div>
+                  <Badge
+                    className={
+                      product.ativo
+                        ? "bg-emerald-100 text-emerald-800 hover:bg-emerald-100"
+                        : "bg-muted text-muted-foreground hover:bg-muted"
+                    }
+                  >
+                    {product.ativo ? "Ativo" : "Pausado"}
+                  </Badge>
+                </div>
+                <p className="font-display text-lg font-bold text-primary">
+                  {formatCurrency(product.preco)}
+                </p>
+              </div>
+              <div className="grid gap-4 border-t pt-4">
+                <div className="grid gap-1">
+                  <h4 className="text-sm font-semibold">Descrição</h4>
+                  <p className="whitespace-pre-wrap text-sm text-muted-foreground">
+                    {product.descricao || "Nenhuma descrição informada."}
+                  </p>
+                </div>
+                {product.historia && (
+                  <div className="grid gap-1">
+                    <h4 className="text-sm font-semibold">História da peça</h4>
+                    <p className="whitespace-pre-wrap text-sm text-muted-foreground">
+                      {product.historia}
+                    </p>
+                  </div>
+                )}
+                <p className="text-sm text-muted-foreground">
+                  Estoque disponível:{" "}
+                  <span className="font-medium text-foreground">
+                    {product.estoque}
+                  </span>
+                </p>
+              </div>
+            </div>
+          </SheetContent>
+        </Sheet>
       </div>
     </Card>
   )
@@ -119,6 +201,7 @@ export function ArtisanProductsPage() {
   const [page, setPage] = useState<PageState>({ status: "loading" })
   const [filter, setFilter] = useState<ProductFilter>("todos")
   const [search, setSearch] = useState("")
+  const [currentPage, setCurrentPage] = useState(1)
   const [retryCount, setRetryCount] = useState(0)
 
   useEffect(() => {
@@ -157,6 +240,18 @@ export function ArtisanProductsPage() {
       return matchesFilter && matchesSearch
     })
   }, [filter, page, search])
+
+  const totalPages = Math.max(1, Math.ceil(visibleProducts.length / PRODUCTS_PER_PAGE))
+  const pageNumber = Math.min(currentPage, totalPages)
+  const paginatedProducts = visibleProducts.slice(
+    (pageNumber - 1) * PRODUCTS_PER_PAGE,
+    pageNumber * PRODUCTS_PER_PAGE,
+  )
+
+  function goToPage(destination: number) {
+    setCurrentPage(destination)
+    window.scrollTo({ top: 0, behavior: "smooth" })
+  }
 
   const user =
     page.status === "ready"
@@ -225,7 +320,10 @@ export function ArtisanProductsPage() {
                     size="sm"
                     variant={filter === option.id ? "default" : "outline"}
                     aria-pressed={filter === option.id}
-                    onClick={() => setFilter(option.id)}
+                    onClick={() => {
+                      setFilter(option.id)
+                      setCurrentPage(1)
+                    }}
                   >
                     {option.label} ({count})
                   </Button>
@@ -239,7 +337,10 @@ export function ArtisanProductsPage() {
               />
               <Input
                 value={search}
-                onChange={(event) => setSearch(event.target.value)}
+                onChange={(event) => {
+                  setSearch(event.target.value)
+                  setCurrentPage(1)
+                }}
                 placeholder="Buscar produto..."
                 aria-label="Buscar produto"
                 className="pl-9"
@@ -273,11 +374,52 @@ export function ArtisanProductsPage() {
                 )}
               </Card>
             ) : (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
-                {visibleProducts.map((product) => (
-                  <ProductCard key={product.id} product={product} />
-                ))}
-              </div>
+              <>
+                <p className="mb-4 text-sm text-muted-foreground">
+                  {visibleProducts.length} produtos encontrados
+                </p>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+                  {paginatedProducts.map((product) => (
+                    <ProductCard key={product.id} product={product} />
+                  ))}
+                </div>
+                {totalPages > 1 && (
+                  <Pagination className="mt-6">
+                    <PaginationContent>
+                      <PaginationItem>
+                        <PaginationPrevious
+                          text="Anterior"
+                          aria-disabled={pageNumber <= 1}
+                          className={pageNumber <= 1 ? "pointer-events-none opacity-50" : undefined}
+                          onClick={() => goToPage(Math.max(1, pageNumber - 1))}
+                        />
+                      </PaginationItem>
+                      {getPaginationItems(pageNumber, totalPages).map((item, index) => (
+                        <PaginationItem key={`${item}-${index}`}>
+                          {item === "ellipsis" ? (
+                            <PaginationEllipsis />
+                          ) : (
+                            <PaginationLink
+                              isActive={item === pageNumber}
+                              onClick={() => goToPage(item)}
+                            >
+                              {item}
+                            </PaginationLink>
+                          )}
+                        </PaginationItem>
+                      ))}
+                      <PaginationItem>
+                        <PaginationNext
+                          text="Próxima"
+                          aria-disabled={pageNumber >= totalPages}
+                          className={pageNumber >= totalPages ? "pointer-events-none opacity-50" : undefined}
+                          onClick={() => goToPage(Math.min(totalPages, pageNumber + 1))}
+                        />
+                      </PaginationItem>
+                    </PaginationContent>
+                  </Pagination>
+                )}
+              </>
             )}
           </section>
         </>

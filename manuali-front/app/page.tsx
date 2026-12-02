@@ -57,6 +57,7 @@ export default function HomeMarketplace() {
                   descricao={product.descricao}
                   preco={product.preco}
                   fotos={product.fotos}
+                  avaliacao={product.avaliacao}
                 />
               ))
             ) : (

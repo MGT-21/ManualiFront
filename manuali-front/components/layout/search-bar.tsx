@@ -1,10 +1,14 @@
-import { useState, useRef, useEffect } from "react";
+"use client";
+
+import { useState, useRef, useEffect, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import { Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
 export function SearchBar() {
+  const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -20,9 +24,22 @@ export function SearchBar() {
     setQuery("");
   };
 
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const searchTerm = query.trim();
+    const destination = searchTerm
+      ? `/acervo?busca=${encodeURIComponent(searchTerm)}`
+      : "/acervo";
+
+    setIsOpen(false);
+    setQuery("");
+    router.push(destination);
+  }
+
   return (
     <div className="relative h-10 w-10">
-      <div
+      <form
+        onSubmit={handleSubmit}
         className={cn(
           "absolute right-0 top-0 z-50 flex h-10 items-center overflow-hidden rounded-md border bg-background transition-all duration-300 ease-in-out",
           isOpen
@@ -31,12 +48,14 @@ export function SearchBar() {
         )}
       >
         <Button
-          type="button"
           variant="ghost"
           size="icon"
-          onClick={() => setIsOpen(true)}
+          type={isOpen && query.trim() ? "submit" : "button"}
+          onClick={() => {
+            if (!isOpen || !query.trim()) setIsOpen(true);
+          }}
           className="h-10 w-10 shrink-0 hover:bg-transparent"
-          aria-label="Abrir busca"
+          aria-label={isOpen && query.trim() ? "Pesquisar no acervo" : "Abrir busca"}
         >
           <Search className="h-4 w-4 text-muted-foreground" />
         </Button>
@@ -51,6 +70,9 @@ export function SearchBar() {
             "border-0 bg-transparent px-1 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 transition-opacity duration-200",
             isOpen ? "w-full opacity-100" : "w-0 p-0 opacity-0 pointer-events-none"
           )}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") handleClose();
+          }}
           onBlur={() => {
             if (!query) setIsOpen(false);
           }}
@@ -58,9 +80,9 @@ export function SearchBar() {
 
         {isOpen && (
           <Button
-            type="button"
             variant="ghost"
             size="icon"
+            type="button"
             onClick={handleClose}
             className="mr-1 h-8 w-8 shrink-0 text-muted-foreground hover:text-foreground"
             aria-label="Fechar busca"
@@ -68,7 +90,7 @@ export function SearchBar() {
             <X className="h-4 w-4" />
           </Button>
         )}
-      </div>
+      </form>
     </div>
   );
 }

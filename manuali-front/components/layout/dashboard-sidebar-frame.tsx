@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/sidebar"
 
 const defaultUser = {
-  name: "Minha conta",
+  name: "Meu espaço",
   email: "",
 }
 

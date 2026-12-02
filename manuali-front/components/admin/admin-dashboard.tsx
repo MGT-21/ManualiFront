@@ -89,26 +89,26 @@ function MetricCard({
 }
 
 function OrdersByStatus({
-  completed,
-  unfinished,
+  delivered,
+  notDelivered,
 }: {
-  completed: number
-  unfinished: number
+  delivered: number
+  notDelivered: number
 }) {
-  const total = completed + unfinished
+  const total = delivered + notDelivered
   const circumference = 2 * Math.PI * 43
-  const completedLength = total > 0 ? (completed / total) * circumference : 0
-  const completedPercentage = total > 0 ? Math.round((completed / total) * 100) : 0
-  const unfinishedPercentage = total > 0 ? 100 - completedPercentage : 0
+  const deliveredLength = total > 0 ? (delivered / total) * circumference : 0
+  const deliveredPercentage = total > 0 ? Math.round((delivered / total) * 100) : 0
+  const notDeliveredPercentage = total > 0 ? 100 - deliveredPercentage : 0
 
   return (
     <Card id="vendas" className="gap-4 p-4 shadow-sm sm:p-5">
       <div>
         <h2 className="font-display text-lg font-semibold tracking-tight">
-          Pedidos por status
+          Entregues e sem entrega confirmada
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Consolidado informado pela API.
+          Resumo da situação dos pedidos registrados.
         </p>
       </div>
       <div className="flex flex-col items-center gap-6 sm:flex-row sm:justify-center">
@@ -134,7 +134,7 @@ function OrdersByStatus({
                 fill="none"
                 stroke="var(--primary)"
                 strokeWidth="12"
-                strokeDasharray={`${completedLength} ${circumference}`}
+                strokeDasharray={`${deliveredLength} ${circumference}`}
                 strokeLinecap="butt"
               />
             )}
@@ -151,11 +151,11 @@ function OrdersByStatus({
             <span className="mt-1.5 size-2 shrink-0 rounded-full bg-primary" />
             <div className="min-w-0 flex-1">
               <div className="flex justify-between gap-3 text-sm">
-                <span>Concluídos</span>
-                <span className="font-medium">{formatNumber(completed)}</span>
+                <span>Entregues</span>
+                <span className="font-medium">{formatNumber(delivered)}</span>
               </div>
               <p className="text-xs text-muted-foreground">
-                {completedPercentage}% dos pedidos
+                {deliveredPercentage}% dos pedidos
               </p>
             </div>
           </div>
@@ -163,37 +163,37 @@ function OrdersByStatus({
             <span className="mt-1.5 size-2 shrink-0 rounded-full bg-muted-foreground/50" />
             <div className="min-w-0 flex-1">
               <div className="flex justify-between gap-3 text-sm">
-                <span>Não concluídos</span>
-                <span className="font-medium">{formatNumber(unfinished)}</span>
+                <span>Sem entrega confirmada</span>
+                <span className="font-medium">{formatNumber(notDelivered)}</span>
               </div>
               <p className="text-xs text-muted-foreground">
-                {unfinishedPercentage}% dos pedidos
+                {notDeliveredPercentage}% dos pedidos
               </p>
             </div>
           </div>
         </div>
       </div>
       <p className="text-xs text-muted-foreground">
-        A API ainda não detalha categorias como cancelamentos ou reembolsos.
+        O grupo sem entrega confirmada reúne pedidos em andamento ou cancelados.
       </p>
     </Card>
   )
 }
 
-function SalesHistory({ totalSales }: { totalSales: number }) {
+function SalesHistory({ totalOrderValue }: { totalOrderValue: number }) {
   return (
     <Card id="relatorios" className="gap-4 p-4 shadow-sm sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="font-display text-lg font-semibold tracking-tight">
-            Vendas em andamento
+            Visão do valor dos pedidos
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Total consolidado: {formatCurrency(totalSales)}
+            Valor total registrado: {formatCurrency(totalOrderValue)}
           </p>
         </div>
         <span className="rounded-full bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground">
-          Histórico diário
+          Visão consolidada
         </span>
       </div>
       <div className="relative flex min-h-56 items-center justify-center overflow-hidden rounded-lg border bg-muted/15 px-6 py-8">
@@ -207,10 +207,9 @@ function SalesHistory({ totalSales }: { totalSales: number }) {
           <span className="flex size-11 items-center justify-center rounded-full bg-secondary text-secondary-foreground">
             <TrendingUp className="size-5" aria-hidden />
           </span>
-          <p className="text-sm font-medium">Sem série histórica disponível</p>
+          <p className="text-sm font-medium">Acompanhe as vendas ao longo do tempo</p>
           <p className="text-xs leading-relaxed text-muted-foreground">
-            A API informa o total de vendas, mas ainda não fornece valores por
-            dia para montar a evolução do período.
+            A evolução por período estará disponível em uma próxima atualização.
           </p>
         </div>
       </div>
@@ -301,9 +300,9 @@ export function AdminDashboard() {
               >
                 <MetricCard
                   id="vendas-total"
-                  label="Total de vendas"
-                  value={formatCurrency(dashboard.metrics.totalSales)}
-                  detail="Valor acumulado informado pela API"
+                  label="Valor total dos pedidos"
+                  value={formatCurrency(dashboard.metrics.totalOrderValue)}
+                  detail="Soma dos valores dos pedidos registrados"
                   icon={TrendingUp}
                 />
                 <MetricCard
@@ -319,7 +318,7 @@ export function AdminDashboard() {
                 >
                   <div className="flex items-center justify-between gap-3">
                     <p className="text-sm font-medium text-muted-foreground">
-                      Usuários
+                      Compradores e artesãos
                     </p>
                     <span className="flex size-9 items-center justify-center rounded-full bg-secondary text-secondary-foreground">
                       <UsersRound className="size-4" aria-hidden />
@@ -364,10 +363,10 @@ export function AdminDashboard() {
                 aria-label="Relatórios da plataforma"
                 className="grid gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(18rem,0.9fr)]"
               >
-                <SalesHistory totalSales={dashboard.metrics.totalSales} />
+                <SalesHistory totalOrderValue={dashboard.metrics.totalOrderValue} />
                 <OrdersByStatus
-                  completed={dashboard.metrics.completedOrders}
-                  unfinished={dashboard.metrics.unfinishedOrders}
+                  delivered={dashboard.metrics.deliveredOrders}
+                  notDelivered={dashboard.metrics.notDeliveredOrders}
                 />
               </section>
             </>

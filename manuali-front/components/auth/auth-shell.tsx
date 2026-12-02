@@ -1,3 +1,4 @@
+import Image from "next/image"
 import Link from "next/link"
 import { Logo } from "@/components/shared/logo"
 
@@ -15,8 +16,15 @@ interface AuthShellProps {
 export function AuthShell({ headline, description, children }: AuthShellProps) {
   return (
     <div className="grid min-h-svh lg:grid-cols-2">
-      {/* Painel de imagem: troque bg-muted por uma imagem de fundo quando tiver o asset */}
-      <aside className="relative hidden flex-col justify-between bg-[] bg-cover bg-center p-10 text-white lg:flex">
+      <aside className="relative hidden flex-col justify-between overflow-hidden p-10 text-white lg:flex">
+        <Image
+          src="https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?auto=format&fit=crop&w=1600&q=80"
+          alt=""
+          fill
+          priority
+          sizes="50vw"
+          className="object-cover"
+        />
         <div className="absolute inset-0 bg-black/50" aria-hidden />
         <Link href="/" className="relative z-10 flex">
           <Logo className="text-white" />

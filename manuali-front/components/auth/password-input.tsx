@@ -15,8 +15,9 @@ export function PasswordInput(props: Omit<React.ComponentProps<"input">, "type">
         type="button"
         variant="ghost"
         size="icon-xs"
-        className="absolute top-1/2 right-1.5 -translate-y-1/2"
+        className="absolute inset-y-0 right-1.5 my-auto active:!translate-y-0"
         aria-label={visible ? "Ocultar senha" : "Mostrar senha"}
+        onMouseDown={(event) => event.preventDefault()}
         onClick={() => setVisible((v) => !v)}
       >
         {visible ? <EyeOff /> : <Eye />}

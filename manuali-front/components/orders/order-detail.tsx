@@ -52,7 +52,7 @@ export function OrderDetail({ id }: { id: string }) {
         <p className="text-sm text-muted-foreground">
           Não encontramos o pedido #{id} neste dispositivo.
         </p>
-        <Button size="lg" render={<Link href="/minhas-compras" />} nativeButton={false}>
+        <Button size="lg" render={<Link href="/meus-pedidos" />} nativeButton={false}>
           Voltar para minhas compras
         </Button>
       </div>
@@ -71,7 +71,7 @@ export function OrderDetail({ id }: { id: string }) {
           </BreadcrumbItem>
           <BreadcrumbSeparator />
           <BreadcrumbItem>
-            <BreadcrumbLink href="/minhas-compras">Minhas compras</BreadcrumbLink>
+            <BreadcrumbLink href="/meus-pedidos">Minhas compras</BreadcrumbLink>
           </BreadcrumbItem>
           <BreadcrumbSeparator />
           <BreadcrumbItem>
@@ -209,7 +209,7 @@ export function OrderDetail({ id }: { id: string }) {
               <Button
                 variant="link"
                 className="h-auto w-fit p-0 text-muted-foreground hover:text-foreground"
-                render={<Link href="/minhas-compras" />}
+                render={<Link href="/meus-pedidos" />}
                 nativeButton={false}
               >
                 <ArrowLeft />

@@ -8,14 +8,26 @@ import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import {
+  Pagination,
+  PaginationContent,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination"
+import {
   getPublicArtisanStores,
   type ArtisanStorefront,
 } from "@/services/artisanStorefrontService"
+import { getPaginationItems } from "@/lib/pagination"
 
 type PageState =
   | { status: "loading" }
   | { status: "error" }
   | { status: "ready"; stores: ArtisanStorefront[] }
+
+const STORES_PER_PAGE = 9
 
 function getStoreLabel(artisanId: string) {
   return `Artesão #${artisanId.slice(0, 8)}`
@@ -24,6 +36,7 @@ function getStoreLabel(artisanId: string) {
 export function ArtisanStoresPage() {
   const [page, setPage] = useState<PageState>({ status: "loading" })
   const [search, setSearch] = useState("")
+  const [currentPage, setCurrentPage] = useState(1)
   const [retryCount, setRetryCount] = useState(0)
 
   useEffect(() => {
@@ -62,6 +75,18 @@ export function ArtisanStoresPage() {
     })
   }, [page, search])
 
+  const totalPages = Math.max(1, Math.ceil(visibleStores.length / STORES_PER_PAGE))
+  const pageNumber = Math.min(currentPage, totalPages)
+  const paginatedStores = visibleStores.slice(
+    (pageNumber - 1) * STORES_PER_PAGE,
+    pageNumber * STORES_PER_PAGE,
+  )
+
+  function goToPage(destination: number) {
+    setCurrentPage(destination)
+    window.scrollTo({ top: 0, behavior: "smooth" })
+  }
+
   return (
     <main className="mx-auto w-full max-w-7xl flex-1 space-y-8 px-4 py-8 sm:px-6">
       <header className="space-y-2">
@@ -77,7 +102,10 @@ export function ArtisanStoresPage() {
         <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           value={search}
-          onChange={(event) => setSearch(event.target.value)}
+          onChange={(event) => {
+            setSearch(event.target.value)
+            setCurrentPage(1)
+          }}
           placeholder="Buscar por artesão, produto ou categoria..."
           aria-label="Buscar lojas"
           className="h-10 bg-muted pl-9"
@@ -131,7 +159,7 @@ export function ArtisanStoresPage() {
               : `${visibleStores.length} lojas encontradas`}
           </p>
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {visibleStores.map((store) => {
+            {paginatedStores.map((store) => {
               const featuredProduct = store.products[0]
               const categories = [
                 ...new Set(
@@ -181,6 +209,42 @@ export function ArtisanStoresPage() {
               )
             })}
           </div>
+          {totalPages > 1 && (
+            <Pagination>
+              <PaginationContent>
+                <PaginationItem>
+                  <PaginationPrevious
+                    text="Anterior"
+                    aria-disabled={pageNumber <= 1}
+                    className={pageNumber <= 1 ? "pointer-events-none opacity-50" : undefined}
+                    onClick={() => goToPage(Math.max(1, pageNumber - 1))}
+                  />
+                </PaginationItem>
+                {getPaginationItems(pageNumber, totalPages).map((item, index) => (
+                  <PaginationItem key={`${item}-${index}`}>
+                    {item === "ellipsis" ? (
+                      <PaginationEllipsis />
+                    ) : (
+                      <PaginationLink
+                        isActive={item === pageNumber}
+                        onClick={() => goToPage(item)}
+                      >
+                        {item}
+                      </PaginationLink>
+                    )}
+                  </PaginationItem>
+                ))}
+                <PaginationItem>
+                  <PaginationNext
+                    text="Próxima"
+                    aria-disabled={pageNumber >= totalPages}
+                    className={pageNumber >= totalPages ? "pointer-events-none opacity-50" : undefined}
+                    onClick={() => goToPage(Math.min(totalPages, pageNumber + 1))}
+                  />
+                </PaginationItem>
+              </PaginationContent>
+            </Pagination>
+          )}
         </section>
       )}
     </main>

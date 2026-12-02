@@ -9,11 +9,17 @@ export interface ProductApiData {
   descricao: string;
   historia: string;
   artesaoId: string;
+  avaliacao?: ProductRatingSummary;
+}
+
+export interface ProductRatingSummary {
+  media: number;
+  total: number;
 }
 
 export type ProductCardData = Pick<
   ProductApiData,
-  "id" | "nome" | "preco" | "fotos" | "descricao"
+  "id" | "nome" | "preco" | "fotos" | "descricao" | "avaliacao"
 >;
 
 export interface ProductSearchParams {

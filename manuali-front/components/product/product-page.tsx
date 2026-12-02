@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import Link from "next/link"
 import { Minus, Plus } from "lucide-react"
 
 import {
@@ -25,12 +26,15 @@ import type { ProductApiData } from "@/types/product"
 import { useCart } from "@/components/cart/cart-context"
 import { ProductCard } from "./product-card"
 import { ProductImage } from "./product-image"
+import { ProductRating } from "./product-rating"
+import {
+  getArtisanDisplayName,
+  getPublicArtisanProfile,
+  type PublicArtisanProfile,
+} from "@/services/artisanStorefrontService"
 
 const brl = (value: number) =>
   value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })
-
-const IMAGEM_PADRAO =
-  "https://images.unsplash.com/photo-1718361482637-754b67950018?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"
 
 // TODO: trocar pelos dados da API quando houver o service de relacionados
 const PRODUTOS_RELACIONADOS = [
@@ -39,28 +43,28 @@ const PRODUTOS_RELACIONADOS = [
     nome: "Vaso de cerâmica",
     descricao: "Modelado e pintado à mão",
     preco: 129.9,
-    fotos: [IMAGEM_PADRAO],
+    fotos: [],
   },
   {
     id: "relacionado-2",
     nome: "Cesto de palha",
     descricao: "Trançado com fibras naturais",
     preco: 89.9,
-    fotos: [IMAGEM_PADRAO],
+    fotos: [],
   },
   {
     id: "relacionado-3",
     nome: "Tábua de madeira",
     descricao: "Acabamento artesanal",
     preco: 74.5,
-    fotos: [IMAGEM_PADRAO],
+    fotos: [],
   },
   {
     id: "relacionado-4",
     nome: "Manta de tear",
     descricao: "Tecida em tear manual",
     preco: 189,
-    fotos: [IMAGEM_PADRAO],
+    fotos: [],
   },
 ]
 
@@ -77,6 +81,7 @@ function toProductView(data: ProductApiData) {
     categoria: data.categoria,
     historia: data.historia,
     artesaoId: data.artesaoId,
+    avaliacao: data.avaliacao,
   }
 }
 
@@ -85,9 +90,15 @@ type RequestResult = {
   product: ReturnType<typeof toProductView> | null
 }
 
+type ArtisanProfileResult =
+  | { id: string; status: "loading" | "error" }
+  | { id: string; status: "ready"; profile: PublicArtisanProfile }
+
 export default function ProductPage({ id }: { id: string }) {
   const { addItem } = useCart()
   const [result, setResult] = useState<RequestResult | null>(null)
+  const [artisanProfile, setArtisanProfile] =
+    useState<ArtisanProfileResult | null>(null)
   const [selected, setSelected] = useState(0)
   const [quantity, setQuantity] = useState(1)
 
@@ -113,6 +124,27 @@ export default function ProductPage({ id }: { id: string }) {
     }
   }, [id])
 
+  const currentProduct = result?.id === id ? result.product : null
+  const artisanId = currentProduct?.artesaoId
+
+  useEffect(() => {
+    if (!artisanId) return
+    let active = true
+
+    getPublicArtisanProfile(artisanId)
+      .then((profile) => {
+        if (active) setArtisanProfile({ id: artisanId, status: "ready", profile })
+      })
+      .catch((requestError: unknown) => {
+        console.error("Erro ao buscar perfil do artesão:", requestError)
+        if (active) setArtisanProfile({ id: artisanId, status: "error" })
+      })
+
+    return () => {
+      active = false
+    }
+  }, [artisanId])
+
   if (result?.id !== id) {
     return (
       <main className="mx-auto w-full max-w-6xl px-4 py-10 md:px-8">
@@ -136,6 +168,8 @@ export default function ProductPage({ id }: { id: string }) {
 
   const selectedImage = product.fotos[selected]
   const inStock = product.estoque > 0
+  const currentArtisanProfile =
+    artisanProfile?.id === product.artesaoId ? artisanProfile : null
 
   return (
     <main className="mx-auto w-full max-w-6xl space-y-8 px-4 py-6 md:space-y-10 md:px-8">
@@ -194,6 +228,7 @@ export default function ProductPage({ id }: { id: string }) {
             <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
               {product.nome}
             </h1>
+            <ProductRating avaliacao={product.avaliacao} />
           </div>
 
           <p className="text-3xl font-semibold text-primary">
@@ -291,15 +326,60 @@ export default function ProductPage({ id }: { id: string }) {
             <CardTitle>Sobre o artesão</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-sm font-medium">Artesão #{product.artesaoId}</p>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              Ainda não há mais informações sobre este artesão.
-            </p>
+            {currentArtisanProfile?.status === "ready" ? (
+              <>
+                <p className="text-sm font-medium">
+                  {getArtisanDisplayName(currentArtisanProfile.profile)}
+                </p>
+                {currentArtisanProfile.profile.municipio && (
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    {currentArtisanProfile.profile.municipio}
+                  </p>
+                )}
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                  {currentArtisanProfile.profile.bio ||
+                    "Este artesão ainda não cadastrou uma apresentação."}
+                </p>
+                {currentArtisanProfile.profile.tecnica && (
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    <span className="font-medium text-foreground">Técnica:</span>{" "}
+                    {currentArtisanProfile.profile.tecnica}
+                  </p>
+                )}
+                {currentArtisanProfile.profile.experiencia && (
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    <span className="font-medium text-foreground">Experiência:</span>{" "}
+                    {currentArtisanProfile.profile.experiencia}
+                  </p>
+                )}
+              </>
+            ) : currentArtisanProfile?.status === "error" ? (
+              <p role="status" className="text-sm text-muted-foreground">
+                Não foi possível carregar as informações do artesão.
+              </p>
+            ) : (
+              <p role="status" className="text-sm text-muted-foreground">
+                Carregando informações do artesão...
+              </p>
+            )}
           </CardContent>
           <CardFooter>
-            <Button variant="link" className="h-auto p-0" disabled>
-              Ver mais produtos
-            </Button>
+            {product.artesaoId ? (
+              <Button
+                variant="link"
+                nativeButton={false}
+                render={
+                  <Link href={`/lojas/${encodeURIComponent(product.artesaoId)}`} />
+                }
+                className="h-auto p-0"
+              >
+                Ver mais produtos
+              </Button>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                Loja do artesão indisponível.
+              </p>
+            )}
           </CardFooter>
         </Card>
       </section>

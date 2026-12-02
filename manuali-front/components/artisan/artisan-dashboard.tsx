@@ -138,19 +138,19 @@ export function ArtisanDashboard() {
                 <MetricCard
                   label="Vendas"
                   value="—"
-                  detail="A API não fornece vendas por artesão."
+                  detail="O resumo das vendas da sua loja aparecerá aqui em breve."
                   icon={ShoppingBag}
                 />
                 <MetricCard
                   label="Faturamento"
                   value="—"
-                  detail="A API não fornece faturamento por artesão."
+                  detail="O faturamento da sua loja aparecerá aqui em breve."
                   icon={CircleDollarSign}
                 />
                 <MetricCard
                   label="Itens vendidos"
                   value="—"
-                  detail="A API não informa unidades vendidas."
+                  detail="A quantidade de itens vendidos aparecerá aqui em breve."
                   icon={Package}
                 />
               </section>
@@ -162,7 +162,7 @@ export function ArtisanDashboard() {
                       Produtos mais vendidos
                     </h2>
                     <p className="mt-1 text-sm text-muted-foreground">
-                      Ranking de vendas dos produtos da sua loja.
+                      Veja quais produtos estão conquistando seus clientes.
                     </p>
                   </div>
                 </div>
@@ -170,8 +170,8 @@ export function ArtisanDashboard() {
                   <ShoppingBag className="mt-0.5 size-5 shrink-0" aria-hidden />
                   <div className="grid gap-2">
                     <p>
-                      A API não disponibiliza dados de vendas por produto, então não é
-                      possível montar um ranking confiável.
+                      O ranking dos produtos ficará disponível assim que o histórico de
+                      vendas da loja puder ser exibido.
                     </p>
                     <p>
                       {productCount} {productCount === 1 ? "produto cadastrado" : "produtos cadastrados"} na sua loja.

@@ -17,34 +17,44 @@ import {
   AvatarImage,
 } from "@/components/ui/avatar";
 import {
-  UserIcon,
-  Box,
-  Star,
+  Handshake,
+  LayoutDashboard,
   LogOutIcon,
+  Package,
+  Star,
+  UserIcon,
 } from "lucide-react";
-import { limparSessao, obterSessao } from "@/lib/auth";
+import {
+  limparSessao,
+  obterSessao,
+  SESSION_CHANGE_EVENT,
+  type SessaoUsuario,
+} from "@/lib/auth";
 
-interface UserMenuProps {
-  isLoggedIn?: boolean; // Você também pode passar o objeto 'user?: User | null'
-}
-
-export function UserMenu({ isLoggedIn = false }: UserMenuProps) {
+export function UserMenu() {
   const router = useRouter();
-  const [sessaoAtiva, setSessaoAtiva] = useState(isLoggedIn);
+  const [session, setSession] = useState<SessaoUsuario | null>(null);
 
   useEffect(() => {
-    setSessaoAtiva(isLoggedIn || !!obterSessao());
-  }, [isLoggedIn]);
+    const syncSession = () => setSession(obterSessao());
+    syncSession();
+    window.addEventListener(SESSION_CHANGE_EVENT, syncSession);
+    window.addEventListener("storage", syncSession);
+
+    return () => {
+      window.removeEventListener(SESSION_CHANGE_EVENT, syncSession);
+      window.removeEventListener("storage", syncSession);
+    };
+  }, []);
 
   function handleLogout() {
     limparSessao();
-    setSessaoAtiva(false);
+    setSession(null);
     router.push("/login");
     router.refresh();
   }
 
-  // 1. Se não estiver logado, retorna apenas o botão de Entrar
-  if (!sessaoAtiva) {
+  if (!session) {
     return (
       <Button nativeButton={false} render={<Link href="/login" />}>
         Entrar
@@ -52,7 +62,6 @@ export function UserMenu({ isLoggedIn = false }: UserMenuProps) {
     );
   }
 
-  // 2. Se estiver logado, renderiza o seu DropdownMenu normalmente
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -66,18 +75,48 @@ export function UserMenu({ isLoggedIn = false }: UserMenuProps) {
         }
       />
       <DropdownMenuContent>
-        <DropdownMenuItem>
-          <UserIcon />
-          Minha conta
-        </DropdownMenuItem>
-        <DropdownMenuItem render={<Link href="/meus-pedidos" />}>
-          <Box />
-          Minhas compras
-        </DropdownMenuItem>
-        <DropdownMenuItem>
-          <Star />
-          Minhas avaliações
-        </DropdownMenuItem>
+        {session.papelUsuario === "ADMIN" ? (
+          <>
+            <DropdownMenuItem render={<Link href="/admin" />}>
+              <LayoutDashboard />
+              Painel administrativo
+            </DropdownMenuItem>
+            <DropdownMenuItem render={<Link href="/admin/usuarios" />}>
+              <UserIcon />
+              Usuários
+            </DropdownMenuItem>
+          </>
+        ) : session.papelUsuario === "ARTESAO" ? (
+          <>
+            <DropdownMenuItem render={<Link href="/artesao" />}>
+              <LayoutDashboard />
+              Painel do artesão
+            </DropdownMenuItem>
+            <DropdownMenuItem render={<Link href="/artesao/produtos" />}>
+              <Package />
+              Meus produtos
+            </DropdownMenuItem>
+            <DropdownMenuItem render={<Link href="/artesao/loja" />}>
+              <Handshake />
+              Minha loja
+            </DropdownMenuItem>
+          </>
+        ) : (
+          <>
+            <DropdownMenuItem render={<Link href="/minha-conta" />}>
+              <UserIcon />
+              Minha conta
+            </DropdownMenuItem>
+            <DropdownMenuItem render={<Link href="/meus-pedidos" />}>
+              <Package />
+              Minhas compras
+            </DropdownMenuItem>
+            <DropdownMenuItem render={<Link href="/minhas-avaliacoes" />}>
+              <Star />
+              Minhas avaliações
+            </DropdownMenuItem>
+          </>
+        )}
         <DropdownMenuSeparator />
         <DropdownMenuItem variant="destructive" onClick={handleLogout}>
           <LogOutIcon />

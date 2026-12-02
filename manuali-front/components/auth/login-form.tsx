@@ -3,6 +3,7 @@
 import { useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
+import axios from "axios"
 import { useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Button } from "@/components/ui/button"
@@ -10,9 +11,14 @@ import { Input } from "@/components/ui/input"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { FormField } from "@/components/auth/form-field"
 import { PasswordInput } from "@/components/auth/password-input"
-import { loginSchema, type LoginValues, type UserType } from "@/lib/validations/auth"
+import { loginSchema, type LoginType, type LoginValues } from "@/lib/validations/auth"
 import api from "@/services/api"
-import { salvarSessao, type SessaoUsuario } from "@/lib/auth"
+import {
+  getHomePathForRole,
+  isPapelUsuario,
+  salvarSessao,
+  type SessaoUsuario,
+} from "@/lib/auth"
 
 export function LoginForm() {
   const router = useRouter()
@@ -34,20 +40,27 @@ export function LoginForm() {
   async function onSubmit(values: LoginValues) {
     setErroGeral(null)
     try {
-      const papelDesejado = values.tipo === "artesao" ? "ARTESAO" : "CONSUMIDOR"
+      const papelDesejado = {
+        artesao: "ARTESAO",
+        consumidor: "CONSUMIDOR",
+        admin: "ADMIN",
+      }[values.tipo]
       const { data } = await api.post<SessaoUsuario>("/auth/login", {
         enderecoEmail: values.email,
         senhaAcesso: values.senha,
         papelDesejado,
       })
+      if (!isPapelUsuario(data.papelUsuario)) {
+        throw new Error("Não foi possível confirmar o perfil da sua conta.")
+      }
       salvarSessao(data)
-      router.push("/")
-    } catch (err: any) {
-      const msg =
-        err?.response?.data?.erro ||
-        err?.response?.data?.mensagem ||
-        err?.message ||
-        "Não foi possível entrar."
+      router.replace(getHomePathForRole(data.papelUsuario))
+    } catch (err: unknown) {
+      const msg = axios.isAxiosError<{ erro?: string; mensagem?: string }>(err)
+        ? err.response?.data?.erro ?? err.response?.data?.mensagem ?? err.message
+        : err instanceof Error
+          ? err.message
+          : "Não foi possível entrar."
       setErroGeral(String(msg))
     }
   }
@@ -61,8 +74,8 @@ export function LoginForm() {
         </p>
       </div>
 
-      <Tabs value={tipo} onValueChange={(v) => setValue("tipo", v as UserType)}>
-        <TabsList>
+      <Tabs value={tipo} onValueChange={(v) => setValue("tipo", v as LoginType)}>
+        <TabsList className="grid w-full grid-cols-3">
           <TabsTrigger
             value="artesao"
             className="data-[active]:!bg-primary data-[active]:text-primary-foreground"
@@ -74,6 +87,12 @@ export function LoginForm() {
             className="data-[active]:!bg-primary data-[active]:text-primary-foreground"
           >
             Consumidor
+          </TabsTrigger>
+          <TabsTrigger
+            value="admin"
+            className="data-[active]:!bg-primary data-[active]:text-primary-foreground"
+          >
+            Admin
           </TabsTrigger>
         </TabsList>
       </Tabs>

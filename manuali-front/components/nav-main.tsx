@@ -19,6 +19,7 @@ export function NavMain({
     title: string
     url: string
     icon?: React.ReactNode
+    isActive?: boolean
   }[]
   showQuickActions?: boolean
 }) {
@@ -51,6 +52,7 @@ export function NavMain({
             <SidebarMenuItem key={item.title}>
               <SidebarMenuButton
                 tooltip={item.title}
+                isActive={item.isActive}
                 render={<Link href={item.url} />}
               >
                 {item.icon}

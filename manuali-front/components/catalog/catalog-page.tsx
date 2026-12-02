@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
+import { useSearchParams } from "next/navigation"
 import { Search, SlidersHorizontal } from "lucide-react"
 
 import { Input } from "@/components/ui/input"
@@ -23,6 +24,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet"
 import { ProductCard } from "@/components/product/product-card"
+import { getPaginationItems } from "@/lib/pagination"
 import {
   CatalogFilters,
   type CatalogFiltersState,
@@ -59,23 +61,9 @@ async function fetchProducts(nome: string, categorias: string[]) {
   return [...porId.values()]
 }
 
-// 1 2 3 … 67 68
-function getPageItems(current: number, total: number): (number | "ellipsis")[] {
-  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1)
-
-  const pages = new Set([1, total, current - 1, current, current + 1])
-  const sorted = [...pages].filter((p) => p >= 1 && p <= total).sort((a, b) => a - b)
-
-  const items: (number | "ellipsis")[] = []
-  sorted.forEach((page, i) => {
-    if (i > 0 && page - sorted[i - 1] > 1) items.push("ellipsis")
-    items.push(page)
-  })
-  return items
-}
-
 export function CatalogPage() {
-  const [nome, setNome] = useState("")
+  const searchParams = useSearchParams()
+  const [nome, setNome] = useState(() => searchParams.get("busca") ?? "")
   const [filters, setFilters] = useState(INITIAL_FILTERS)
   const [pagina, setPagina] = useState(1)
   const [result, setResult] = useState<SearchResult | null>(null)
@@ -229,6 +217,7 @@ export function CatalogPage() {
                     descricao={produto.descricao}
                     preco={produto.preco}
                     fotos={produto.fotos}
+                    avaliacao={produto.avaliacao}
                   />
                 ))}
               </div>
@@ -246,7 +235,7 @@ export function CatalogPage() {
                   />
                 </PaginationItem>
 
-                {getPageItems(paginaAtual, totalPaginas).map((item, i) => (
+                {getPaginationItems(paginaAtual, totalPaginas).map((item, i) => (
                   <PaginationItem key={`${item}-${i}`}>
                     {item === "ellipsis" ? (
                       <PaginationEllipsis />

@@ -3,10 +3,13 @@ import { z } from "zod"
 export const userTypes = ["artesao", "consumidor"] as const
 export type UserType = (typeof userTypes)[number]
 
+export const loginTypes = [...userTypes, "admin"] as const
+export type LoginType = (typeof loginTypes)[number]
+
 const onlyDigits = (value: string) => value.replace(/\D/g, "")
 
 export const loginSchema = z.object({
-  tipo: z.enum(userTypes),
+  tipo: z.enum(loginTypes),
   email: z.email("Informe um e-mail válido"),
   senha: z.string().min(1, "Informe sua senha"),
 })

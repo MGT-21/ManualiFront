@@ -14,6 +14,7 @@ import { ProductCardData } from "@/types/product"
 import { ShoppingCartPlus } from "lucide-react"
 import { useCart } from "@/components/cart/cart-context"
 import { ProductImage } from "./product-image"
+import { ProductRating } from "./product-rating"
 
 export function ProductCard({
     id,
@@ -21,6 +22,7 @@ export function ProductCard({
     descricao,
     preco,
     fotos,
+    avaliacao,
 }: ProductCardData) {
     const { addItem } = useCart()
 
@@ -37,6 +39,7 @@ export function ProductCard({
                 <CardHeader className="flex-grow">
                     <CardTitle>{nome}</CardTitle>
                     <CardDescription className="truncate">{descricao}</CardDescription>
+                    <ProductRating avaliacao={avaliacao} />
                 </CardHeader>
                 <CardFooter className="flex justify-between ">
                     <CardTitle>

@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 
 export function HeroBanner() {
   return (
-    <section className="relative overflow-hidden rounded-3xl bg-stone-950 text-white shadow-2xl mt-4 mb-4">
+    <section className="relative mt-4 mb-4 overflow-hidden rounded-3xl bg-marrom-900 text-white shadow-2xl">
       {/* Imagem de Fundo com Alta Resolução Artesanal */}
       <div className="absolute inset-0 z-0 opacity-55">
         <Image
@@ -17,19 +17,19 @@ export function HeroBanner() {
       </div>
 
       {/* Gradiente Warm Terracota */}
-      <div className="absolute inset-0 z-10 bg-gradient-to-r from-[#2C221E] via-[#2C221E]/80 to-transparent" />
+      <div className="absolute inset-0 z-10 bg-gradient-to-r from-marrom-900 via-marrom-900/80 to-transparent" />
 
       {/* Conteúdo do Hero (Fiel à Imagem 3 do Figma) */}
       <div className="relative z-20 flex flex-col items-start gap-4 p-8 sm:p-12 lg:p-16 max-w-2xl">
-        <span className="inline-block rounded-full bg-[#C85A32] px-3.5 py-1 text-[11px] font-bold tracking-widest text-white uppercase shadow-md shadow-[#C85A32]/40">
+        <span className="inline-block rounded-full bg-terracota px-3.5 py-1 text-[11px] font-bold tracking-widest text-white uppercase shadow-md shadow-terracota/40">
           Nova Coleção
         </span>
 
-        <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight tracking-tight text-amber-50">
+        <h1 className="font-heading text-3xl font-bold leading-tight tracking-tight text-creme-50 sm:text-4xl lg:text-5xl">
           O Legado de Caruaru e Tracunhaém na sua casa
         </h1>
 
-        <p className="text-sm sm:text-base font-light text-stone-200 leading-relaxed">
+        <p className="text-sm leading-relaxed font-light text-creme-100 sm:text-base">
           Conheça as novas talhas esculpidas pelos grandes mestres artesãos do
           sertão e agreste pernambucano. Envio seguro com certificado de
           autenticidade original.
@@ -37,7 +37,7 @@ export function HeroBanner() {
 
         <Button
           size="lg"
-          className="mt-2 rounded-xl bg-white px-6 py-6 text-xs font-bold tracking-wider text-[#C85A32] hover:bg-stone-100 shadow-lg shadow-white/10 active:scale-[0.98] transition-all"
+          className="mt-2 rounded-xl bg-card px-6 py-6 text-xs font-bold tracking-wider text-terracota-600 shadow-lg shadow-white/10 transition-all hover:bg-creme-100 active:scale-[0.98]"
         >
           CONHECER OS MESTRES
         </Button>

@@ -100,14 +100,10 @@ export function ArtisanOrdersPage() {
               A lista de pedidos ainda não está disponível
             </h2>
             <p className="text-sm leading-relaxed text-muted-foreground">
-              A API atual não oferece uma consulta de pedidos filtrada por artesão.
-              A rota existente ignora o identificador e pode retornar pedidos de
-              outras contas, então não carregamos esses dados para proteger a
-              privacidade dos clientes.
+              A lista de pedidos da sua loja estará disponível em breve.
             </p>
             <p className="text-xs text-muted-foreground">
-              Quando a API disponibilizar esse filtro com segurança, os pedidos
-              poderão aparecer aqui.
+              Enquanto isso, você pode acompanhar seus produtos e manter o estoque atualizado.
             </p>
           </div>
         </Card>
