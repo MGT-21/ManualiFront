@@ -52,7 +52,7 @@ function normalizeProduct(product: ProductApiResponse): ProductApiData {
 export async function getAllProducts(limite?: number): Promise<ProductApiData[]> {
   try {
     const { data } = await api.get<{ data: ProductApiResponse[] } | ProductApiResponse[]>(
-      "/produtos",
+      "/products",
       { params: { incluirInativos: false, limite: limite ?? 20 } },
     );
     const produtos = Array.isArray(data) ? data : data.data;
@@ -66,8 +66,10 @@ export async function getAllProducts(limite?: number): Promise<ProductApiData[]>
 
 export async function getProductById(id: string): Promise<ProductApiData> {
   try {
-    const { data } = await api.get<{ data: ProductApiResponse }>(`/produtos/${encodeURIComponent(id)}`);
-    return normalizeProduct(data.data);
+    const { data } = await api.get<ProductApiResponse | { data: ProductApiResponse }>(
+      `/products/${encodeURIComponent(id)}`,
+    );
+    return normalizeProduct("data" in data ? data.data : data);
   } catch (error) {
     if (!isNetworkError(error)) throw error;
     const product = mockProducts.find((item) => item.id === id);
@@ -85,7 +87,7 @@ export async function searchProducts(
 
   try {
     const { data } = await api.get<ProductApiResponse[] | { data: ProductApiResponse[] }>(
-      "/produtos",
+      "/products",
       {
         signal,
         params: {
@@ -98,7 +100,10 @@ export async function searchProducts(
 
     // aceita tanto [ ... ] quanto { data: [ ... ] }
     const produtos = Array.isArray(data) ? data : (data?.data ?? []);
-    return produtos.map(normalizeProduct);
+    const normalizados = produtos.map(normalizeProduct);
+    return params.ativo === undefined
+      ? normalizados
+      : normalizados.filter((produto) => produto.ativo === params.ativo);
   } catch (error) {
     if (!isNetworkError(error)) throw error;
 

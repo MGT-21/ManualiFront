@@ -29,7 +29,7 @@ export function ProductCard({
             <Card className="relative mx-auto w-full max-w-sm pt-0 overflow-hidden">
                 <div className="absolute inset-0 z-30 aspect-video bg-black/35" />
                 <Image
-                    src={fotos?.[0] || "https://images.unsplash.com/photo-1718361482637-754b67950018?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"}
+                    src={fotos[0]}
                     alt={nome}
                     width={600}
                     height={600}
