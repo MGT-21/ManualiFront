@@ -51,7 +51,7 @@ export function OrdersList() {
             return (
               <li key={order.id}>
                 <Link
-                  href={`/minhas-compras/${order.id}`}
+                  href={`/meus-pedidos/${order.id}`}
                   className="block rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
                   <Card className="flex-row items-center gap-4 px-5 transition-colors hover:bg-muted/40">
